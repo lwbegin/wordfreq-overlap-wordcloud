@@ -39,3 +39,12 @@
 - Python 依赖：`jieba`；PNG 渲染需要 `playwright` 和可用的 Chromium。
 - 没有 LLM 可用时：使用 `build_chart_data.py --no-audit` 生成机械词频基线图，并在方法说明和脚注中明确标注“未做语义校验”。
 - 有 LLM 时：先按 `references/llm-extraction-protocol.md` 独立提取词语并运行 `merge_channels.py`，再按 `references/audit-protocol.md` 产出 `llm_audit.json`，最后由程序合并计数。
+
+## 组合结构与概念结构（可选模块）
+
+`analyze_structure.py` 只读取已经入图的词（默认 `chart_data_*.json`），不新增词、不改计数、不改审计结果与主图。
+
+- **组合结构**：同一句内出现的已入图词对，记录 A/B 文各自共现次数、先后顺序、各词句频、PMI、NPMI、Dice 与原文例句。嵌套词按最长非重叠匹配，避免“培养”在“人才培养”里重复计数。
+- **概念结构**：以词为节点、以同句共现次数为边权，构建加权共现网络；输出节点度/加权度/中心性、边表，并用确定性贪心模块度算法聚类概念簇。
+- **参数**：`structure.min_pair_count` 控制组合表最低同句共现次数（默认 2）；`structure.min_edge_weight` 控制概念网络最低边权（默认 2）。若阈值导致没有边，网络会自动回退到最低权重 1。
+- **口径边界**：组合结构描述“同句共现/顺序”，概念结构描述“共现网络与簇”，不是句法依存分析，也不替用户判断语义等价；语义归并仍以 `canonical` 审计结果为准。

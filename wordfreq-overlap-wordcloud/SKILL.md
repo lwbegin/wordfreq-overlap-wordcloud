@@ -1,7 +1,7 @@
 ---
 name: wordfreq-overlap-wordcloud
 display_name: "词频重叠词云"
-description: "比较任意两篇中文文章的用语分布、高频词与重叠情况：机械词频通道与LLM独立分词通道分别提词，合并后由LLM做价值审计与过滤，生成三区椭圆词云图（左独有、重叠、右独有）、词频表、双通道对照表与审计表。当用户需要比较两篇文章的用语/术语分布、找共同词与各自特色词、分析词频重叠，或要求做韦恩式/三区椭圆词云可视化时使用。"
+description: "比较任意两篇中文文章的用语分布、高频词与重叠情况：机械词频通道与LLM独立分词通道分别提词，合并后由LLM做价值审计与过滤，生成三区椭圆词云图（左独有、重叠、右独有）、词频表、双通道对照表与审计表；可选分析已入图词语的组合结构（同句词对、共现方向、PMI/NPMI/Dice）与概念结构（共现网络、中心性、模块度聚类）。当用户需要比较两篇文章的用语/术语分布、找共同词与各自特色词、分析词频重叠、分析词与词组合关系或概念网络，或要求做韦恩式/三区椭圆词云可视化时使用。"
 ---
 
 # 词频重叠词云
@@ -112,6 +112,21 @@ description: "比较任意两篇中文文章的用语分布、高频词与重叠
 
     校验失败会返回非零退出码并写入 `validation_report.json`；先修复问题再交付，不能把失败检查说成通过。
 
+11. **组合结构与概念结构分析（可选，不改动前面任何结果）**
+
+    ```bash
+    python3 "$SKILL_DIR/scripts/analyze_structure.py" --config config.json
+    ```
+
+    该模块只读取已生成的图表数据（默认按 `selection.count_mode` 选取 `chart_data_*.json`），只分析已经入图的词，不新增词语、不修改频次、审计决定或图表文件。产物：
+    - `combination_pairs.csv`：同句词对、A/B 文各自共现次数、先后顺序、PMI、NPMI、Dice、原文例句；
+    - `concept_nodes.csv`：词节点、所属概念簇、度、加权度、中心性；
+    - `concept_edges.csv`：概念共现边；
+    - `concept_clusters.csv`：按加权共现网络做贪心模块度聚类得到的概念簇；
+    - `structure_analysis.json`：上述结构化结果的汇总。
+
+    可选配置：`structure.min_pair_count`（进入组合表的同句共现最低次数，默认 2）、`structure.min_edge_weight`（进入概念网络的边最低权重，默认 2；若没有边会自动回退到 1）。共现按同句、最长非重叠词匹配计算，避免嵌套词重复计数。
+
 ## 交付与复核
 
 把以下文件交付给用户：
@@ -120,6 +135,7 @@ description: "比较任意两篇中文文章的用语分布、高频词与重叠
 - `mechanical_frequency_all.csv`（机械词频底账）
 - `channel_comparison.csv`（机械通道与 LLM 分词通道对照）
 - `audit_merged.csv`（逐词审计与入图标记）
+- 如果运行了结构分析：`combination_pairs.csv`、`concept_nodes.csv`、`concept_edges.csv`、`concept_clusters.csv`、`structure_analysis.json`
 - `validation_report.json` 与 `render_report.json`（质量检查结果）
 
 在回复中简要报告：两篇有效词数、词型交集/并集/Jaccard、双通道并集规模、审计保留/剔除/待复核数量、主图取词数和是否启用语义校验。不要把 LLM 的语义判断写成程序计数结果。
@@ -127,7 +143,7 @@ description: "比较任意两篇中文文章的用语分布、高频词与重叠
 ## 环境与资源
 
 - 依赖：Python 3.10+、`jieba`；生成 PNG 还需 `playwright` 和 Chromium。缺依赖时报告并说明是只能输出 HTML 还是无法运行。
-- 脚本：`scripts/prepare_corpus.py`、`count_frequencies.py`、`merge_channels.py`、`find_variant_candidates.py`、`build_chart_data.py`、`render_venn_cloud.py`、`validate_outputs.py`、`common.py`。
+- 脚本：`scripts/prepare_corpus.py`、`count_frequencies.py`、`merge_channels.py`、`find_variant_candidates.py`、`build_chart_data.py`、`render_venn_cloud.py`、`validate_outputs.py`、`analyze_structure.py`、`common.py`。
 - 参考：`references/llm-extraction-protocol.md`、`references/audit-protocol.md`、`references/chart-spec.md`。
 - 模板：`assets/config.template.json`。
 - 工作目录下只保留该次分析的配置与输出；不要把当前两篇文章的名字、领域词典或作者名写进技能文件。
