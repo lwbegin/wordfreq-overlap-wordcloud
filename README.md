@@ -10,7 +10,6 @@
 - **通用可复用**：不预置领域词表、不写死作者或文章名；换文章只改配置。
 - **质量优先**：机械候选池默认保留全部机械词，不做速度导向的频次截断；LLM 独立提出的短语另用原文精确子串出现次数计数；支持 `concept` 和 `surface` 两种口径。
 - **完整留痕**：输出机械词频底账、双通道对照表、逐词审计表、质量校验报告。
-- **可选结构分析**：在不改动原图和既有结果的前提下，基于已入图词分析组合结构（同句词对、顺序、PMI/NPMI/Dice）与概念结构（共现网络、中心性、模块度聚类）。
 
 ## 安装
 
@@ -71,14 +70,6 @@ python3 <skill_dir>/scripts/render_venn_cloud.py --config config.json --data <ou
 python3 <skill_dir>/scripts/validate_outputs.py --config config.json
 ```
 
-可选：在出图后追加组合结构与概念结构分析（不修改已有图表和数据）：
-
-```bash
-python3 <skill_dir>/scripts/analyze_structure.py --config config.json
-```
-
-输出 `combination_pairs.csv`、`concept_nodes.csv`、`concept_edges.csv`、`concept_clusters.csv`、`structure_analysis.json`。
-
 无 LLM 时：
 
 ```bash
@@ -93,7 +84,6 @@ python3 <skill_dir>/scripts/render_venn_cloud.py --config config.json --data <ou
 - `selection.unique_each`、`selection.unique_each_b`、`selection.overlap` 控制取词数量；`selection.count_mode` 选 `concept` 或 `surface`。
 - `audit.candidate_pool_size`、`audit.variant_pool_size` 默认为 `0`，表示保留全部候选；正数为用户显式限制。
 - `human_overrides.csv` 可人工覆盖 LLM 的保留/剔除/归并决定。
-- `structure.min_pair_count` 控制组合表最低同句共现次数（默认 2）；`structure.min_edge_weight` 控制概念网络最低边权（默认 2）。
 
 ## 目录结构
 
@@ -114,7 +104,6 @@ wordfreq-overlap-wordcloud/
     ├── build_chart_data.py
     ├── render_venn_cloud.py
     ├── validate_outputs.py
-    ├── analyze_structure.py
     └── common.py
 ```
 

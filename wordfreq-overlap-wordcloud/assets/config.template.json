@@ -46,10 +46,6 @@
     "overlap": 40,
     "count_mode": "concept"
   },
-  "structure": {
-    "min_pair_count": 2,
-    "min_edge_weight": 2
-  },
   "chart": {
     "title": "两篇文章用语分布与重叠比较",
     "overlap_label": "重叠",
