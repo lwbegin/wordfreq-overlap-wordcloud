@@ -1,0 +1,32 @@
+name: Sync skill files
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-skill.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and unpack latest skill archive
+        run: |
+          curl -fsSL https://aka.doubaocdn.com/s/1ad7g8zq0f -o /tmp/skill.zip
+          rm -rf /tmp/skill && mkdir -p /tmp/skill
+          unzip -q /tmp/skill.zip -d /tmp/skill
+          test -f /tmp/skill/wordfreq-overlap-wordcloud/SKILL.md
+          rm -rf wordfreq-overlap-wordcloud
+          cp -r /tmp/skill/wordfreq-overlap-wordcloud ./wordfreq-overlap-wordcloud
+          rm -f .github/workflows/sync-skill.yml
+      - name: Commit synced files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Sync unified skill v0.2.3: 1-2 articles, per-article clouds and structures'
+          git push
