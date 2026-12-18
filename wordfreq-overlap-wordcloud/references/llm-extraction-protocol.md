@@ -48,3 +48,23 @@
 4. 产物 `unified_candidates.json` 和 `channel_comparison.csv` 交给下一阶段 LLM 价值审计。
 
 若 LLM 词或证据校验不通过，`merge_channels.py` 会报错中止，不会进入图表。
+
+## 单篇模式字段差异
+
+单篇文章模式同样遵循上述全部规则，只是只读一个清洗文本（`cleaned_<id>.txt`），并把 `evidence_a` / `evidence_b` 合并为一个 `evidence` 字段：
+
+```json
+{
+  "terms": [
+    {
+      "term": "原文中的原词或短语",
+      "evidence": "该词所在的一整段连续原文片段",
+      "category": "核心概念",
+      "reason": "为什么认为是主题相关词语"
+    }
+  ],
+  "notes": []
+}
+```
+
+单篇模式的合并程序是 `merge_single_channels.py`；它同样逐字校验 `term` 与 `evidence`，不通过则中止。

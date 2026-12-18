@@ -104,6 +104,33 @@ def main() -> None:
     else:
         warnings.append("render_report.json missing (run render_venn_cloud.py)")
 
+    manifest_path = out / "structure_manifest.json"
+    if manifest_path.is_file():
+        manifest = read_json(manifest_path)
+        check(manifest.get("analysis_scope") == "per_article_separate",
+              "structure manifest is not marked per_article_separate", errors)
+        valid["structure_manifest"] = manifest.get("articles", [])
+        art_list = manifest.get("articles", [])
+        check(isinstance(art_list, list) and len(art_list) >= 1, "structure manifest has no articles", errors)
+        for art in art_list:
+            aid = art.get("article_id", "")
+            art_dir = out / str(art.get("directory", f"structure_{aid}"))
+            st_path = art_dir / "structure_analysis.json"
+            check(st_path.is_file(), f"missing per-article structure analysis: {st_path}", errors)
+            if not st_path.is_file():
+                continue
+            st = read_json(st_path)
+            sm = st.get("meta", {})
+            check(sm.get("article_id") == aid, f"structure article_id mismatch for {aid}", errors)
+            check(sm.get("source_terms", 0) > 0, f"structure analysis has no source terms for {aid}", errors)
+            check(sm.get("source_mode") == manifest.get("source_mode", ""), f"structure source_mode mismatch for {aid}", errors)
+            check(isinstance(st.get("combination_pairs"), list), f"structure missing combination_pairs for {aid}", errors)
+            concept = st.get("concept_structure", {})
+            check(isinstance(concept.get("nodes"), list) and len(concept.get("nodes", [])) == sm.get("source_terms", -1),
+                  f"structure concept nodes do not match source terms for {aid}", errors)
+            check(isinstance(concept.get("edges"), list), f"structure missing concept edges for {aid}", errors)
+            check(isinstance(concept.get("clusters"), list), f"structure missing concept clusters for {aid}", errors)
+
     if errors:
         valid["status"] = "failed"
     write_json(out / "validation_report.json", valid)

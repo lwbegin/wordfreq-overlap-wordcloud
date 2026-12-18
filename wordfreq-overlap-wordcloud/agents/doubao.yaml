@@ -1,7 +1,7 @@
 interface:
-  display_name: "词频重叠词云"
-  short_description: "比较任意两篇中文文章的用语分布与重叠情况，生成三区椭圆词云图。"
-  default_prompt: "使用 $wordfreq-overlap-wordcloud 帮我比较这两篇文章的用语分布与重叠情况，并生成三区椭圆词云图。"
+  display_name: "词频词云与结构分析"
+  short_description: "生成单篇文章词云、两篇文章词频重叠词云及分篇结构分析。"
+  default_prompt: "使用 $wordfreq-overlap-wordcloud 帮我做单篇文章词云，或比较两篇文章的用语分布与重叠情况并生成词云图。"
 
 policy:
   allow_implicit_invocation: true

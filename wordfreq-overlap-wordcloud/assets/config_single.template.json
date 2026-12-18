@@ -1,0 +1,46 @@
+{
+  "output_dir": "./output_single",
+  "article": {
+    "id": "a",
+    "short_name": "文章",
+    "author": "",
+    "title": "请填写文章标题",
+    "file": "article.txt",
+    "start_marker": "",
+    "end_marker": ""
+  },
+  "cleaning": {
+    "strip_urls": true,
+    "strip_citation_brackets": true,
+    "strip_markdown": false,
+    "strip_html_tags": false,
+    "extra_regex": []
+  },
+  "tokenization": {
+    "user_dict": [],
+    "user_dict_file": "",
+    "stopwords": [],
+    "stopwords_file": "",
+    "min_length": 2
+  },
+  "audit": {
+    "candidate_pool_size": 0
+  },
+  "selection": {
+    "max_words": 80,
+    "count_mode": "concept"
+  },
+  "chart": {
+    "title": "单篇文章核心用语词云",
+    "html_name": "single_wordcloud.html",
+    "png_name": "single_wordcloud.png",
+    "method_note": {
+      "heading": "方法｜机械词频 + LLM分词 + LLM校验",
+      "lines": [
+        "机械词频与LLM独立分词形成候选池",
+        "LLM复核价值、过滤噪声，程序计数"
+      ]
+    },
+    "footer_note": ""
+  }
+}

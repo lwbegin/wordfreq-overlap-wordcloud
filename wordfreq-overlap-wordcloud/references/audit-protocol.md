@@ -97,3 +97,26 @@ word,decision,canonical,note
 ```
 
 同一 `word` 的人工决定优先于 `llm_audit.json`，并写入 `audit_merged.csv` 留痕。
+
+## 单篇模式字段差异
+
+单篇文章模式只审计一个文章的候选池，`evidence_a` / `evidence_b` 合并为单个 `evidence` 字段，其余判定原则不变：
+
+```json
+{
+  "items": [
+    {
+      "word": "候选词原文",
+      "decision": "keep",
+      "category": "核心概念",
+      "reason": "简短说明为什么保留或剔除",
+      "evidence": "该词所在的一整段连续原文片段",
+      "canonical": "",
+      "relation": "none"
+    }
+  ],
+  "notes": []
+}
+```
+
+单篇模式的构建程序是 `build_single_chart_data.py`；它同样校验候选池、逐字证据与 `canonical`，并拒绝任何编造词。

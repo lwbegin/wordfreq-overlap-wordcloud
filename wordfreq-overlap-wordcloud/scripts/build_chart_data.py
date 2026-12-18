@@ -48,7 +48,7 @@ def read_audit(path: Path, candidate_words: set[str],
         if word not in candidate_words:
             errors.append(f"word {word!r} is not in unified_candidates.json (LLM/agent may not add or replace words)")
             continue
-        if norm(word) not in text_a_norm and norm(word) not in text_b_norm:
+        if norm(word).lower() not in text_a_norm.lower() and norm(word).lower() not in text_b_norm.lower():
             errors.append(f"word {word!r} does not occur verbatim in either cleaned article")
             continue
         decision = str(item.get("decision", "")).strip().lower()
@@ -57,7 +57,7 @@ def read_audit(path: Path, candidate_words: set[str],
             continue
         canonical = str(item.get("canonical", "") or "").strip()
         if canonical and canonical != word:
-            if norm(canonical) not in text_a_norm and norm(canonical) not in text_b_norm:
+            if norm(canonical).lower() not in text_a_norm.lower() and norm(canonical).lower() not in text_b_norm.lower():
                 errors.append(f"canonical {canonical!r} for {word!r} is not an original expression in either article")
         evidence_a = str(item.get("evidence_a", "") or "").strip()
         evidence_b = str(item.get("evidence_b", "") or "").strip()
@@ -91,7 +91,7 @@ def read_overrides(path: Path, source_words: set[str], text_a_norm: str, text_b_
             word = (row.get("word") or "").strip()
             if not word:
                 continue
-            if word not in source_words or (norm(word) not in text_a_norm and norm(word) not in text_b_norm):
+            if word not in source_words or (norm(word).lower() not in text_a_norm.lower() and norm(word).lower() not in text_b_norm.lower()):
                 errors.append(f"override word {word!r} is not an original mechanical word in either article")
                 continue
             decision = (row.get("decision") or "").strip().lower()
@@ -99,7 +99,7 @@ def read_overrides(path: Path, source_words: set[str], text_a_norm: str, text_b_
                 errors.append(f"invalid override decision for {word!r}: {decision!r}")
                 continue
             canonical = (row.get("canonical") or "").strip()
-            if canonical and canonical != word and norm(canonical) not in text_a_norm and norm(canonical) not in text_b_norm:
+            if canonical and canonical != word and norm(canonical).lower() not in text_a_norm.lower() and norm(canonical).lower() not in text_b_norm.lower():
                 errors.append(f"override canonical {canonical!r} for {word!r} is not an original expression in either article")
                 continue
             out[word] = {
