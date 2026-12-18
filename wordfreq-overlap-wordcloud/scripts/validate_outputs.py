@@ -104,6 +104,19 @@ def main() -> None:
     else:
         warnings.append("render_report.json missing (run render_venn_cloud.py)")
 
+    structure_path = out / "structure_analysis.json"
+    if structure_path.is_file():
+        st = read_json(structure_path)
+        sm = st.get("meta", {})
+        valid["structure"] = sm
+        check(sm.get("source_terms", 0) > 0, "structure analysis has no source terms", errors)
+        check(isinstance(st.get("combination_pairs"), list), "structure analysis missing combination_pairs", errors)
+        concept = st.get("concept_structure", {})
+        check(isinstance(concept.get("nodes"), list) and len(concept.get("nodes", [])) == sm.get("source_terms", -1),
+              "structure concept nodes do not match source terms", errors)
+        check(isinstance(concept.get("edges"), list), "structure analysis missing concept edges", errors)
+        check(isinstance(concept.get("clusters"), list), "structure analysis missing concept clusters", errors)
+
     if errors:
         valid["status"] = "failed"
     write_json(out / "validation_report.json", valid)
